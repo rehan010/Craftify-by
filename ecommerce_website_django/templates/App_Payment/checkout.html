@@ -1,49 +1,123 @@
 {% extends 'base.html' %}
 {% load crispy_forms_tags %}
 {% block body_block %}
-<div class="container mt-5">
-    <h2 class="mb-3">
-        Shipping Address <span class="text-muted">Checkout</span>
-    </h2>
-    <div class="row">
-        <div class="col-md-9">
-            <div class="card mb-5" style="height: auto;">
-                <div class="card-body">
+<div class="bg-stone-50 min-h-screen py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="flex items-center justify-between mb-8">
+            <h1 class="text-3xl font-serif text-stone-900">Checkout</h1>
+            <a href="{% url 'App_Order:cart' %}"
+                class="text-sm font-medium text-stone-500 hover:text-art-terra transition flex items-center gap-1">
+                <i data-lucide="shopping-bag" class="w-4 h-4"></i> Back to Cart
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column: Shipping Address -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-lg shadow-sm border border-stone-100 p-8">
+                    <h2 class="text-xl font-serif text-stone-900 mb-6 flex items-center gap-2">
+                        <i data-lucide="map-pin" class="w-5 h-5 text-art-terra"></i> Shipping Address
+                    </h2>
+
                     <form method="POST" action="">
                         {% csrf_token %}
-                        {{form|crispy}}
-                        <button class="btn btn-success btn-lg btn-block mt-3 float-right" type="submit">Save Address</button>
+                        <!-- We are using crispy forms which output Bootstrap styling. 
+                             We wrap it to control layout, but ideally we would manually render fields for full Tailwind control. 
+                             For now, we contain the Bootstrap styles. -->
+                        <div class="space-y-4">
+                            {% for field in form %}
+                            <div>
+                                <label class="block text-sm font-medium text-stone-700 mb-1">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}
+                                <p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mt-8 flex justify-end">
+                            <button
+                                class="bg-stone-800 text-white px-8 py-3 uppercase tracking-widest text-xs font-medium hover:bg-stone-700 transition-colors shadow-lg shadow-stone-900/10 rounded-sm"
+                                type="submit">
+                                Save Address
+                            </button>
+                        </div>
                     </form>
                 </div>
-
             </div>
 
-        </div>
-        <div class="col-md-3">
-            <div class="card" style="height: auto;">
-                <div class="card-body">
-                    <ul class="list-group list-group-flush">
-                        {% for order_item in order_items %}
-                            <li class="list-group-item">{{order_item.item.name}} x {{order_item.quantity}}</li>
-                        {% endfor %}
-                    </ul>
+            <!-- Right Column: Order Summary -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-lg shadow-sm border border-stone-100 p-8 sticky top-24">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-serif text-stone-900">Order Summary</h2>
+                        <a href="{% url 'App_Order:cart' %}"
+                            class="text-xs font-bold uppercase tracking-widest text-art-terra hover:text-stone-900 transition">Edit</a>
+                    </div>
 
+                    <div class="flow-root">
+                        <ul class="divide-y divide-stone-100 -my-6">
+                            {% for order_item in order_items %}
+                            <li class="py-6 flex items-start gap-4">
+                                <div
+                                    class="w-16 h-16 bg-stone-100 rounded-sm overflow-hidden border border-stone-200 flex-shrink-0">
+                                    <img src="/media/{{order_item.item.mainimage}}" alt="{{order_item.item.name}}"
+                                        class="w-full h-full object-cover">
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-stone-900 truncate">{{order_item.item.name}}</p>
+                                    <p class="text-xs text-stone-500 mt-1">Qty: {{order_item.quantity}}</p>
+                                </div>
+                                <div class="text-sm font-medium text-stone-900">
+                                    <!-- Price isn't directly available per item total in loop easily without method call, assuming implicit knowledge or simple display -->
+                                    <!-- We will just show quantity here as per original template, or calculate if needed. Original just showed Name x Qty. We kept that but added image. -->
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <div class="border-t border-stone-100 mt-6 pt-6 bg-stone-50/50 -mx-8 px-8 pb-4">
+                        <div class="flex justify-between items-center text-lg font-serif font-bold text-stone-900 mb-8">
+                            <span>Total</span>
+                            <span>PKR {{order_total|floatformat:2}}</span>
+                        </div>
+
+                        {% if saved_address.is_fully_filled %}
+                        <div class="space-y-3">
+                            <form action="{% url 'App_Payment:cod' %}" method="post" class="w-full">
+                                {% csrf_token %}
+                                <button type="submit"
+                                    class="w-full bg-stone-900 border border-transparent rounded-sm py-4 px-4 text-sm font-bold text-white uppercase tracking-widest hover:bg-art-terra focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-stone-500 transition-colors shadow-lg shadow-stone-900/10 flex items-center justify-center gap-2">
+                                    <i data-lucide="check-circle" class="w-4 h-4"></i> Place Order
+                                </button>
+                                <div
+                                    class="mt-4 flex items-center justify-center gap-2 text-stone-500 text-xs uppercase tracking-widest">
+                                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                                    <span class="font-medium">Secure Checkout (Cash on Delivery)</span>
+                                </div>
+                            </form>
+                        </div>
+                        {% else %}
+                        <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-sm">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <i data-lucide="alert-triangle" class="h-5 w-5 text-amber-500"></i>
+                                </div>
+                                <div class="ml-3">
+                                    <p class="text-sm text-amber-700">
+                                        Please save your shipping address to proceed with payment.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
                 </div>
-                <div class="card-footer">
-                    <span class="float-left"><b>Ordar Total</b></span>
-                    <span class="float-right"><b>&#2547; {{order_total|floatformat:2}}</b></span>
-                </div>
             </div>
-            <br>
-            {% if saved_address.is_fully_filled %}
-                <a href="{% url 'App_Payment:payment' %}" class="btn btn-success btn-lg btn-block mt-3">Payment</a> 
-            {% else %}
-            <div class="alert alert-info">
-                <p>Please fill up all the information before payment.</p>
-            </div>
-            {% endif %}
         </div>
     </div>
 </div>
-
 {% endblock %}

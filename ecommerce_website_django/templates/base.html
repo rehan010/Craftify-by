@@ -1,81 +1,377 @@
-{% load static%}
+{% load static %}
+{% load cart_tag %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.2/css/all.css" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/main.css' %}">  
-    <title>{% block title_block %} Ecommerce {% endblock %}</title>
-    <style>
-        .card{
-            height: 350px;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Craftify by Hina - Handmade Decor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&display=swap"
+    rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'serif'],
+            sans: ['Lato', 'sans-serif'],
+          },
+          colors: {
+            stone: {
+              50: '#fafaf9',
+              100: '#f5f5f4',
+              200: '#e7e5e4',
+              800: '#292524',
+              900: '#1c1917',
+            },
+            art: {
+              gold: '#d4af37',
+              clay: '#b08968',
+              terra: '#a05a2c',
+            }
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.5s ease-out',
+            'fade-in-up': 'fadeInUp 0.3s ease-out',
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+            fadeInUp: {
+              '0%': { opacity: '0', transform: 'translateY(10px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            }
+          }
         }
-        .card-product:after{
-            content: "";
-            display: table;
-            clear: both;
-            visibility: hidden;
-        }
-        .card-product .price-new, .card-product .price{
-            margin-right: 5px;
-        }
-        .card-product .price-old{
-            color: #999;
-            text-decoration: line-through;
-        }
-        .card-product .img-wrap{
-            border-radius: 3px 3px 0 0;
-            overflow: hidden;
-            position: relative;
-            height: 220px;
-            text-align: center;
-        }
-        .card-product .img-wrap img{
-            max-height: 100%;
-            max-width: 100%;
-            object-fit: cover;
-        }
-        .card-product .info-wrap{
-            overflow: hidden;
-            padding: 15px;
-            border-top: 1px solid #eee;
-        }
-        .card-product .action-wrap{
-            padding-top: 4px;
-            margin-top: 4px;
-        }
-        .card-product .bottom-wrap{
-            padding: 15px;
-            border-top: 1px solid #eee;
-        }
-        .card-product .title{
-            margin-top: 0px;
-        }
-    </style>
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Lato', sans-serif;
+      background-color: #fafaf9;
+      /* stone-50 */
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      font-family: '"Playfair Display"', serif;
+    }
+
+    /* Custom scrollbar for chat */
+    .scrollbar-hide::-webkit-scrollbar {
+      display: none;
+    }
+
+    .scrollbar-hide {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+  <script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.554.0",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/"
+  }
+}
+</script>
 </head>
-<body>
-    {% include 'navbar.html' %}
-    <div class="container">
-        <div class="messages container mt-2">
-            {% if messages %}
-                {% for message in messages %}
-                    <div {% if message.tags %} class="alert alert-{{ message.tags }}{% endif %}" role="alert">
-                        {{ message }}
-                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                {% endfor %}
-            {% endif %}
+
+<body class="text-stone-800 flex flex-col min-h-screen">
+
+  <!-- Navbar -->
+  <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-24">
+        <a href="{% url 'App_Shop:home' %}" class="flex items-center cursor-pointer gap-2">
+          <!-- Simulated Logo Icon -->
+          <div class="relative w-10 h-10 flex items-center justify-center bg-art-clay/10 rounded-full">
+            <i data-lucide="flower-2" class="w-6 h-6 text-art-terra"></i>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-serif text-2xl font-bold tracking-wide text-stone-900 leading-none">CRAFTIFY</span>
+            <span class="font-sans text-sm tracking-[0.2em] text-art-terra font-light lowercase">by hina</span>
+          </div>
+        </a>
+
+        <div class="hidden md:flex space-x-8">
+          <a href="{% url 'App_Shop:home' %}"
+            class="text-stone-900 text-sm font-medium transition-colors hover:text-art-terra">Home</a>
+          <a href="#collection"
+            class="text-stone-500 hover:text-art-terra text-sm font-medium transition-colors">Collection</a>
+          <a href="#about" class="text-stone-500 hover:text-art-terra text-sm font-medium transition-colors">About</a>
         </div>
-        {% block body_block %}{% endblock %}
+
+        <div class="flex items-center space-x-4">
+
+          <!-- Search -->
+          <form action="{% url 'App_Shop:search' %}" method="GET" class="relative group hidden sm:block">
+            <input type="text" name="q" placeholder="Search..."
+              class="bg-transparent border-b border-stone-300 focus:border-art-terra outline-none text-sm py-1 w-0 group-hover:w-32 focus:w-32 transition-all duration-300 text-stone-700 placeholder-stone-400 pl-6">
+            <button type="submit" class="absolute left-0 top-1 text-stone-400 hover:text-stone-900 transition">
+              <i data-lucide="search" class="w-5 h-5"></i>
+            </button>
+          </form>
+          <!-- Mobile Search Trigger (Visible only on small screens) -->
+          <a href="{% url 'App_Shop:search' %}" class="sm:hidden text-stone-400 hover:text-stone-900 transition">
+            <i data-lucide="search" class="w-5 h-5"></i>
+          </a>
+
+          <!-- Cart -->
+          <a href="{% url 'App_Order:cart' %}" class="text-stone-400 hover:text-stone-900 transition relative">
+            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+            <span
+              class="absolute -top-1 -right-1 bg-art-terra text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center">
+              {% if request.user.is_authenticated %}
+              {{ request.user | cart_total }}
+              {% else %}
+              0
+              {% endif %}
+            </span>
+          </a>
+
+          <!-- USER PROFILE -->
+          {% if request.user.is_authenticated %}
+          <div class="relative group">
+            <button class="text-stone-400 hover:text-stone-900 transition">
+              <i data-lucide="user" class="w-5 h-5"></i>
+            </button>
+
+            <!-- Dropdown -->
+            <div
+              class="absolute right-0 mt-2 w-40 bg-white border rounded-md shadow-lg opacity-0 group-hover:opacity-100 invisible group-hover:visible transition-all z-50">
+
+              <a href="{% url 'App_Login:profile' %}" class="block px-4 py-2 text-sm text-stone-700 hover:bg-stone-100">
+                Profile
+              </a>
+
+              <a href="{% url 'App_Payment:orders' %}"
+                class="block px-4 py-2 text-sm text-stone-700 hover:bg-stone-100">
+                My Orders
+              </a>
+
+              <a href="{% url 'App_Login:logout' %}" class="block px-4 py-2 text-sm text-red-600 hover:bg-stone-100">
+                Logout
+              </a>
+            </div>
+          </div>
+          {% else %}
+          <a href="{% url 'App_Login:login' %}" class="text-stone-400 hover:text-stone-900 transition">
+            <i data-lucide="user" class="w-5 h-5"></i>
+          </a>
+          {% endif %}
+
+          <!-- Mobile Menu -->
+          <button id="mobile-menu-btn" class="md:hidden text-stone-800">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+
+        </div>
+
+      </div>
     </div>
 
-    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
+    <!-- Mobile Menu (Hidden by default) -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-stone-100">
+      <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+        <a href="#"
+          class="block px-3 py-2 text-base font-medium text-stone-700 hover:bg-stone-50 w-full text-left">Home</a>
+        <a href="#collection"
+          class="block px-3 py-2 text-base font-medium text-stone-700 hover:bg-stone-50 w-full text-left">Collection</a>
+
+        <a href="#about"
+          class="block px-3 py-2 text-base font-medium text-stone-700 hover:bg-stone-50 w-full text-left">About</a>
+      </div>
+    </div>
+  </nav>
+
+  {% block body_block %}
+  {% endblock %}
+  <footer class="bg-stone-900 text-stone-400 py-16">
+    <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-12">
+      <div>
+        <h3 class="text-white font-serif text-2xl font-bold mb-6">Craftify<span
+            class="text-art-terra text-xs ml-2 font-sans font-normal uppercase tracking-wide">by hina</span></h3>
+        <p class="text-sm leading-relaxed mb-6">Handmade ceramics and decor that transform houses into homes.
+          Celebrating the imperfect beauty of craft.</p>
+        <div class="flex space-x-4">
+          <a href="#" class="bg-stone-800 p-2 rounded-full hover:bg-art-terra hover:text-white transition"><i
+              data-lucide="instagram" class="w-4 h-4"></i></a>
+          <a href="#" class="bg-stone-800 p-2 rounded-full hover:bg-art-terra hover:text-white transition"><i
+              data-lucide="facebook" class="w-4 h-4"></i></a>
+          <a href="#" class="bg-stone-800 p-2 rounded-full hover:bg-art-terra hover:text-white transition"><i
+              data-lucide="youtube" class="w-4 h-4"></i></a>
+        </div>
+      </div>
+      <div>
+        <h4 class="text-white font-medium mb-6 uppercase text-xs tracking-widest">Shop</h4>
+        <ul class="space-y-3 text-sm">
+          <li><a href="#" class="hover:text-white transition">Vases & Pots</a></li>
+          <li><a href="#" class="hover:text-white transition">Trays & Holders</a></li>
+          <li><a href="#" class="hover:text-white transition">Tableware</a></li>
+          <li><a href="#" class="hover:text-white transition">Gift Sets</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-medium mb-6 uppercase text-xs tracking-widest">Help</h4>
+        <ul class="space-y-3 text-sm">
+          <li><a href="#" class="hover:text-white transition">Shipping Information</a></li>
+          <li><a href="#" class="hover:text-white transition">Returns Policy</a></li>
+          <li><a href="#" class="hover:text-white transition">Care Instructions</a></li>
+          <li><a href="#" class="hover:text-white transition">Contact Us</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-medium mb-6 uppercase text-xs tracking-widest">Newsletter</h4>
+        <p class="text-xs mb-4">Subscribe to receive updates, access to exclusive deals, and more.</p>
+        <div class="flex">
+          <input type="email" placeholder="Your email"
+            class="bg-stone-800 border-none text-sm px-4 py-3 rounded-l-sm w-full focus:ring-1 focus:ring-art-terra outline-none" />
+          <button
+            class="bg-art-terra text-white px-4 py-3 rounded-r-sm text-sm hover:bg-amber-800 transition">JOIN</button>
+        </div>
+      </div>
+    </div>
+    <div
+      class="max-w-7xl mx-auto px-4 mt-16 pt-8 border-t border-stone-800 text-xs text-stone-500 text-center flex flex-col md:flex-row justify-between items-center">
+      <p>© 2024 Craftify by Hina. All rights reserved.</p>
+      <div class="space-x-4 mt-4 md:mt-0">
+        <a href="#" class="hover:text-white">Privacy Policy</a>
+        <a href="#" class="hover:text-white">Terms of Service</a>
+      </div>
+    </div>
+  </footer>
+  <!-- Art Advisor Widget -->
+  <div class="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+    <!-- Chat Window -->
+    <div id="chat-window"
+      class="hidden bg-white rounded-lg shadow-2xl w-80 sm:w-96 mb-4 border border-stone-200 overflow-hidden flex flex-col h-[500px] animate-fade-in-up">
+      <div class="bg-stone-800 text-stone-50 p-4 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-5 h-5 text-art-gold"></i>
+          <h3 class="font-serif font-semibold">Decor Assistant</h3>
+        </div>
+        <button id="close-chat" class="text-stone-400 hover:text-white transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 bg-stone-50">
+        <!-- Initial Message -->
+        <div class="flex justify-start">
+          <div
+            class="max-w-[80%] p-3 rounded-lg text-sm bg-white border border-stone-200 text-stone-800 rounded-bl-none shadow-sm">
+            <p>Hello! Welcome to Craftify. I'm here to help you find the perfect ceramic piece for your home. What's
+              your style?</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 bg-white border-t border-stone-100 flex gap-2">
+        <input id="chat-input" type="text" placeholder="E.g., minimalist white vase..."
+          class="flex-1 bg-stone-100 border-none rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-stone-400 focus:outline-none" />
+        <button id="send-chat" class="bg-stone-800 text-white p-2 rounded-md hover:bg-stone-700 transition">
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Toggle Button -->
+    <button id="chat-toggle"
+      class="bg-stone-800 hover:bg-stone-700 text-white p-4 rounded-full shadow-xl transition-all hover:scale-105 flex items-center justify-center group">
+      <i data-lucide="message-circle" class="w-6 h-6 group-hover:animate-pulse"></i>
+    </button>
+  </div>
+
+  <!-- Initialization and Simple Interactions -->
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+      const icon = mobileMenu.classList.contains('hidden') ? 'menu' : 'x';
+      mobileMenuBtn.innerHTML = `<i data-lucide="${icon}" class="w-6 h-6"></i>`;
+      lucide.createIcons();
+    });
+
+    // Chat Toggle
+    const chatToggle = document.getElementById('chat-toggle');
+    const chatWindow = document.getElementById('chat-window');
+    const closeChat = document.getElementById('close-chat');
+
+    function toggleChat() {
+      const isHidden = chatWindow.classList.contains('hidden');
+      if (isHidden) {
+        chatWindow.classList.remove('hidden');
+        chatToggle.innerHTML = `<i data-lucide="x" class="w-6 h-6"></i>`;
+      } else {
+        chatWindow.classList.add('hidden');
+        chatToggle.innerHTML = `<i data-lucide="message-circle" class="w-6 h-6"></i>`;
+      }
+      lucide.createIcons();
+    }
+
+    chatToggle.addEventListener('click', toggleChat);
+    closeChat.addEventListener('click', toggleChat);
+
+    // Simple Chat Mock Logic
+    const chatInput = document.getElementById('chat-input');
+    const sendChat = document.getElementById('send-chat');
+    const chatMessages = document.getElementById('chat-messages');
+
+    function addMessage(text, isUser) {
+      const div = document.createElement('div');
+      div.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+      div.innerHTML = `
+          <div class="max-w-[80%] p-3 rounded-lg text-sm ${isUser
+          ? 'bg-stone-800 text-white rounded-br-none'
+          : 'bg-white border border-stone-200 text-stone-800 rounded-bl-none shadow-sm'
+        }">
+            <p>${text}</p>
+          </div>
+        `;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function handleSendMessage() {
+      const text = chatInput.value.trim();
+      if (!text) return;
+
+      addMessage(text, true);
+      chatInput.value = '';
+
+      // Simulate thinking
+      setTimeout(() => {
+        addMessage("Thank you for your interest! In the full version, I would help you find '" + text + "' in our inventory using AI.", false);
+      }, 1000);
+    }
+
+    sendChat.addEventListener('click', handleSendMessage);
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleSendMessage();
+    });
+
+  </script>
 </body>
+
 </html>

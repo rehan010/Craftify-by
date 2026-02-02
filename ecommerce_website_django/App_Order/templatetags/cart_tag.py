@@ -8,6 +8,9 @@ register = template.Library()
 def cart_total(user):
     order = Order.objects.filter(user=user, ordered=False)
     if order.exists():
-        return order[0].orderitems.count()
+        count = 0
+        for order_item in order[0].orderitems.all():
+            count += order_item.quantity
+        return count
     else:
         return 0

@@ -8,7 +8,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 
 # Forms & Models
-from App_Login.forms import SignUpForm, ProfileForm
+from App_Login.forms import SignUpForm, ProfileForm,LoginForm
 from App_Login.models import Profile
 
 # Messages
@@ -33,7 +33,7 @@ def sign_up(request):
     return render(request, 'App_Login/sign_up.html', context={'form':form})
 
 def login_user(request):
-    form = AuthenticationForm()
+    form = LoginForm()
 
     if request.method == 'POST':
         form = AuthenticationForm(data=request.POST)
@@ -46,7 +46,13 @@ def login_user(request):
 
             if user is not None:
                 login(request, user)
-                return HttpResponseRedirect(reverse('App_Shop:home'))
+            if user is not None:
+                login(request, user)
+                next_url = request.GET.get('next')
+                if next_url:
+                    return HttpResponseRedirect(next_url)
+                else:
+                    return HttpResponseRedirect(reverse('App_Shop:home'))
 
     return render(request, 'App_Login/login.html', context={'form':form})
 
@@ -67,6 +73,6 @@ def user_profile(request):
         if form.is_valid():
             form.save()
             messages.success(request, 'Profile updated successfully')
-            form = ProfileForm(instance=profile)
+            return HttpResponseRedirect(reverse('App_Shop:home'))
 
     return render(request, 'App_Login/change_profile.html', context={'form':form})

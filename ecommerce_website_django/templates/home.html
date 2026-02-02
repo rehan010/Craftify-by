@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Canvas & Soul - Handmade Paintings</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              serif: ['"Playfair Display"', 'serif'],
+              sans: ['Lato', 'sans-serif'],
+            },
+            colors: {
+              stone: {
+                50: '#fafaf9',
+                100: '#f5f5f4',
+                200: '#e7e5e4',
+                800: '#292524',
+                900: '#1c1917',
+              },
+              art: {
+                gold: '#d4af37',
+                clay: '#b08968',
+              }
+            },
+            animation: {
+              'fade-in': 'fadeIn 0.5s ease-out',
+              'fade-in-up': 'fadeInUp 0.3s ease-out',
+            },
+            keyframes: {
+              fadeIn: {
+                '0%': { opacity: '0' },
+                '100%': { opacity: '1' },
+              },
+              fadeInUp: {
+                '0%': { opacity: '0', transform: 'translateY(10px)' },
+                '100%': { opacity: '1', transform: 'translateY(0)' },
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      body {
+        font-family: 'Lato', sans-serif;
+        background-color: #fafaf9; /* stone-50 */
+      }
+      h1, h2, h3, h4, h5, h6 {
+        font-family: '"Playfair Display"', serif;
+      }
+      /* Custom scrollbar for chat */
+      .scrollbar-hide::-webkit-scrollbar {
+          display: none;
+      }
+      .scrollbar-hide {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.554.0",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/"
+  }
+}
+</script>
+</head>
+  <body class="text-stone-800 flex flex-col min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-stone-100">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-20">
+          <div class="flex items-center cursor-pointer">
+            <span class="font-serif text-2xl font-bold tracking-tight text-stone-900">Canvas & Soul</span>
+          </div>
+
+          <div class="hidden md:flex space-x-8">
+            <a href="#" class="text-stone-900 text-sm font-medium transition-colors">Home</a>
+            <a href="#gallery" class="text-stone-500 hover:text-stone-900 text-sm font-medium transition-colors">Gallery</a>
+            <a href="#" class="text-stone-500 hover:text-stone-900 text-sm font-medium transition-colors">Artists</a>
+            <a href="#" class="text-stone-500 hover:text-stone-900 text-sm font-medium transition-colors">Journal</a>
+          </div>
+
+          <div class="flex items-center space-x-4">
+            <button class="text-stone-400 hover:text-stone-900 transition">
+              <i data-lucide="search" class="w-5 h-5"></i>
+            </button>
+            <button class="text-stone-400 hover:text-stone-900 transition relative">
+              <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+            </button>
+            <button id="mobile-menu-btn" class="md:hidden text-stone-800">
+              <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Menu (Hidden by default) -->
+      <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-stone-100">
+        <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+           <a href="#" class="block px-3 py-2 text-base font-medium text-stone-700 hover:bg-stone-50 w-full text-left">Home</a>
+           <a href="#gallery" class="block px-3 py-2 text-base font-medium text-stone-700 hover:bg-stone-50 w-full text-left">Gallery</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow animate-fade-in">
+
+      <!-- Hero Section -->
+      <div class="relative h-[80vh] flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+          <img
+            src="https://picsum.photos/id/1048/1920/1080"
+            alt="Studio Background"
+            class="w-full h-full object-cover opacity-90"
+          />
+          <div class="absolute inset-0 bg-stone-900/40"></div>
+        </div>
+        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
+          <span class="block text-art-gold font-medium tracking-widest text-sm mb-4 uppercase">Handmade Excellence</span>
+          <h1 class="text-5xl md:text-7xl font-serif text-white mb-6 leading-tight">
+            Where Color Meets <br/> The Soul
+          </h1>
+          <p class="text-lg text-stone-200 mb-8 max-w-2xl mx-auto font-light">
+            Discover original, handcrafted paintings from emerging artists around the world. Each piece tells a unique story waiting to be heard.
+          </p>
+          <a href="#gallery" class="inline-block bg-white text-stone-900 px-8 py-4 rounded-sm font-medium hover:bg-stone-100 transition-colors duration-300">
+            Explore Collection
+          </a>
+        </div>
+      </div>
+
+      <!-- Featured Section -->
+      <div class="max-w-7xl mx-auto px-4 py-24" id="gallery">
+        <div class="flex justify-between items-end mb-12">
+          <div>
+            <h2 class="text-3xl font-serif text-stone-900 mb-2">Curated Selections</h2>
+            <p class="text-stone-500">Hand-picked favorites for this season.</p>
+          </div>
+          <button class="text-stone-900 border-b border-stone-900 pb-1 text-sm font-medium hover:text-art-clay hover:border-art-clay transition-colors">View All</button>
+        </div>
+
+        <!-- Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12">
+          <!-- Product Card 1 -->
+          <div class="group cursor-pointer">
+            <div class="aspect-[4/5] w-full overflow-hidden rounded-sm bg-stone-200 relative">
+              <img src="https://picsum.photos/id/1015/800/800" alt="Ethereal Morning" class="h-full w-full object-cover object-center group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300"></div>
+              <button class="absolute bottom-4 right-4 bg-white p-2 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+                <i data-lucide="arrow-right" class="w-5 h-5 text-stone-800"></i>
+              </button>
+            </div>
+            <div class="mt-4 flex justify-between">
+              <div>
+                <h3 class="text-lg font-serif font-medium text-stone-900 group-hover:text-art-clay transition-colors">Ethereal Morning</h3>
+                <p class="mt-1 text-sm text-stone-500">Elena Rossi</p>
+              </div>
+              <p class="text-sm font-medium text-stone-900">$450</p>
+            </div>
+          </div>
+
+          <!-- Product Card 2 -->
+          <div class="group cursor-pointer">
+            <div class="aspect-[4/5] w-full overflow-hidden rounded-sm bg-stone-200 relative">
+              <img src="https://picsum.photos/id/1016/800/800" alt="Urban Rhythm" class="h-full w-full object-cover object-center group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300"></div>
+              <button class="absolute bottom-4 right-4 bg-white p-2 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+                <i data-lucide="arrow-right" class="w-5 h-5 text-stone-800"></i>
+              </button>
+            </div>
+            <div class="mt-4 flex justify-between">
+              <div>
+                <h3 class="text-lg font-serif font-medium text-stone-900 group-hover:text-art-clay transition-colors">Urban Rhythm</h3>
+                <p class="mt-1 text-sm text-stone-500">Marcus Chen</p>
+              </div>
+              <p class="text-sm font-medium text-stone-900">$320</p>
+            </div>
+          </div>
+
+          <!-- Product Card 3 -->
+          <div class="group cursor-pointer">
+            <div class="aspect-[4/5] w-full overflow-hidden rounded-sm bg-stone-200 relative">
+              <img src="https://picsum.photos/id/1011/800/800" alt="Silent Guardian" class="h-full w-full object-cover object-center group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300"></div>
+              <button class="absolute bottom-4 right-4 bg-white p-2 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+                <i data-lucide="arrow-right" class="w-5 h-5 text-stone-800"></i>
+              </button>
+            </div>
+            <div class="mt-4 flex justify-between">
+              <div>
+                <h3 class="text-lg font-serif font-medium text-stone-900 group-hover:text-art-clay transition-colors">Silent Guardian</h3>
+                <p class="mt-1 text-sm text-stone-500">Sarah Jenkins</p>
+              </div>
+              <p class="text-sm font-medium text-stone-900">$550</p>
+            </div>
+          </div>
+
+          <!-- Product Card 4 -->
+          <div class="group cursor-pointer">
+            <div class="aspect-[4/5] w-full overflow-hidden rounded-sm bg-stone-200 relative">
+              <img src="https://picsum.photos/id/1025/800/800" alt="Crimson Tide" class="h-full w-full object-cover object-center group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300"></div>
+              <button class="absolute bottom-4 right-4 bg-white p-2 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+                <i data-lucide="arrow-right" class="w-5 h-5 text-stone-800"></i>
+              </button>
+            </div>
+            <div class="mt-4 flex justify-between">
+              <div>
+                <h3 class="text-lg font-serif font-medium text-stone-900 group-hover:text-art-clay transition-colors">Crimson Tide</h3>
+                <p class="mt-1 text-sm text-stone-500">Davide Belli</p>
+              </div>
+              <p class="text-sm font-medium text-stone-900">$890</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- About / Manifesto -->
+      <div class="bg-stone-100 py-24">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center gap-16">
+          <div class="md:w-1/2">
+            <img src="https://picsum.photos/id/1027/800/1000" alt="Artist at work" class="w-full rounded-sm shadow-xl" />
+          </div>
+          <div class="md:w-1/2 space-y-6">
+            <h2 class="text-4xl font-serif text-stone-900">Artistry in Every Brushstroke</h2>
+            <p class="text-stone-600 leading-relaxed text-lg">
+              We believe that art shouldn't just be decoration; it should be an experience. Our gallery focuses exclusively on original works, ensuring that every piece you buy is a one-of-a-kind creation from a dedicated artist.
+            </p>
+            <div class="grid grid-cols-2 gap-6 pt-4">
+              <div>
+                <h4 class="font-bold text-stone-900 mb-2">100% Original</h4>
+                <p class="text-sm text-stone-500">Authenticity certificates included with every piece.</p>
+              </div>
+              <div>
+                <h4 class="font-bold text-stone-900 mb-2">Global Shipping</h4>
+                <p class="text-sm text-stone-500">Carefully packaged and delivered to your doorstep.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-stone-900 text-stone-400 py-12">
+      <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div>
+          <h3 class="text-white font-serif text-lg mb-4">Canvas & Soul</h3>
+          <p class="text-sm leading-relaxed">Curated handmade paintings for the modern collector. Connecting hearts with art since 2024.</p>
+        </div>
+        <div>
+          <h4 class="text-white font-medium mb-4">Shop</h4>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#" class="hover:text-white transition">All Paintings</a></li>
+            <li><a href="#" class="hover:text-white transition">New Arrivals</a></li>
+            <li><a href="#" class="hover:text-white transition">Featured Artists</a></li>
+            <li><a href="#" class="hover:text-white transition">Gift Cards</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-white font-medium mb-4">Support</h4>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#" class="hover:text-white transition">Shipping & Returns</a></li>
+            <li><a href="#" class="hover:text-white transition">FAQ</a></li>
+            <li><a href="#" class="hover:text-white transition">Contact Us</a></li>
+            <li><a href="#" class="hover:text-white transition">Privacy Policy</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-white font-medium mb-4">Stay Connected</h4>
+          <div class="flex space-x-4 mb-4">
+            <i data-lucide="instagram" class="w-5 h-5 hover:text-white cursor-pointer"></i>
+            <i data-lucide="twitter" class="w-5 h-5 hover:text-white cursor-pointer"></i>
+            <i data-lucide="facebook" class="w-5 h-5 hover:text-white cursor-pointer"></i>
+          </div>
+          <div class="flex">
+            <input type="email" placeholder="Your email" class="bg-stone-800 border-none text-sm px-4 py-2 rounded-l-md w-full focus:ring-1 focus:ring-stone-600 outline-none" />
+            <button class="bg-art-clay text-white px-4 py-2 rounded-r-md text-sm hover:bg-amber-700">Subscribe</button>
+          </div>
+        </div>
+      </div>
+      <div class="max-w-7xl mx-auto px-4 mt-12 pt-8 border-t border-stone-800 text-xs text-center">
+        © 2024 Canvas & Soul. All rights reserved.
+      </div>
+    </footer>
+
+    <!-- Art Advisor Widget -->
+    <div class="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+      <!-- Chat Window -->
+      <div id="chat-window" class="hidden bg-white rounded-lg shadow-2xl w-80 sm:w-96 mb-4 border border-stone-200 overflow-hidden flex flex-col h-[500px] animate-fade-in-up">
+        <div class="bg-stone-800 text-stone-50 p-4 flex justify-between items-center">
+          <div class="flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-5 h-5 text-art-gold"></i>
+            <h3 class="font-serif font-semibold">Art Advisor</h3>
+          </div>
+          <button id="close-chat" class="text-stone-400 hover:text-white transition">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 bg-stone-50">
+          <!-- Initial Message -->
+          <div class="flex justify-start">
+            <div class="max-w-[80%] p-3 rounded-lg text-sm bg-white border border-stone-200 text-stone-800 rounded-bl-none shadow-sm">
+              <p>Hello! I'm your AI Curator. Tell me about your space or mood, and I'll suggest the perfect painting.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 bg-white border-t border-stone-100 flex gap-2">
+          <input
+            id="chat-input"
+            type="text"
+            placeholder="E.g., calm blue ocean vibes..."
+            class="flex-1 bg-stone-100 border-none rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-stone-400 focus:outline-none"
+          />
+          <button id="send-chat" class="bg-stone-800 text-white p-2 rounded-md hover:bg-stone-700 transition">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Toggle Button -->
+      <button
+        id="chat-toggle"
+        class="bg-stone-800 hover:bg-stone-700 text-white p-4 rounded-full shadow-xl transition-all hover:scale-105 flex items-center justify-center group"
+      >
+        <i data-lucide="message-circle" class="w-6 h-6 group-hover:animate-pulse"></i>
+      </button>
+    </div>
+
+    <!-- Initialization and Simple Interactions -->
+    <script>
+      // Initialize Lucide icons
+      lucide.createIcons();
+
+      // Mobile Menu Toggle
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+        const icon = mobileMenu.classList.contains('hidden') ? 'menu' : 'x';
+        mobileMenuBtn.innerHTML = `<i data-lucide="${icon}" class="w-6 h-6"></i>`;
+        lucide.createIcons();
+      });
+
+      // Chat Toggle
+      const chatToggle = document.getElementById('chat-toggle');
+      const chatWindow = document.getElementById('chat-window');
+      const closeChat = document.getElementById('close-chat');
+
+      function toggleChat() {
+        const isHidden = chatWindow.classList.contains('hidden');
+        if (isHidden) {
+          chatWindow.classList.remove('hidden');
+          chatToggle.innerHTML = `<i data-lucide="x" class="w-6 h-6"></i>`;
+        } else {
+          chatWindow.classList.add('hidden');
+          chatToggle.innerHTML = `<i data-lucide="message-circle" class="w-6 h-6"></i>`;
+        }
+        lucide.createIcons();
+      }
+
+      chatToggle.addEventListener('click', toggleChat);
+      closeChat.addEventListener('click', toggleChat);
+
+      // Simple Chat Mock Logic
+      const chatInput = document.getElementById('chat-input');
+      const sendChat = document.getElementById('send-chat');
+      const chatMessages = document.getElementById('chat-messages');
+
+      function addMessage(text, isUser) {
+        const div = document.createElement('div');
+        div.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+        div.innerHTML = `
+          <div class="max-w-[80%] p-3 rounded-lg text-sm ${
+            isUser
+              ? 'bg-stone-800 text-white rounded-br-none'
+              : 'bg-white border border-stone-200 text-stone-800 rounded-bl-none shadow-sm'
+          }">
+            <p>${text}</p>
+          </div>
+        `;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      function handleSendMessage() {
+        const text = chatInput.value.trim();
+        if (!text) return;
+
+        addMessage(text, true);
+        chatInput.value = '';
+
+        // Simulate thinking
+        setTimeout(() => {
+          addMessage("This is a static demo version. In the full version, I would analyze '" + text + "' using Google Gemini AI to find the perfect match from our database.", false);
+        }, 1000);
+      }
+
+      sendChat.addEventListener('click', handleSendMessage);
+      chatInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleSendMessage();
+      });
+
+    </script>
+  </body>
+</html>

@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block body_block %}
+<!-- Main Content -->
+<main class="flex-grow animate-fade-in">
+
+  <!-- Hero Section -->
+  <div class="relative h-[85vh] flex items-center justify-center overflow-hidden">
+    <div class="absolute inset-0 z-0">
+      <img src="https://images.unsplash.com/photo-1610701596007-11502861dcfa?q=80&w=2000&auto=format&fit=crop"
+        alt="Ceramic Studio Background" class="w-full h-full object-cover" />
+      <div class="absolute inset-0 bg-stone-900/30"></div>
+    </div>
+    <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
+      <span class="block text-white/90 font-sans tracking-[0.3em] text-xs md:text-sm mb-4 uppercase">Handmade with
+        Love</span>
+      <h1 class="text-5xl md:text-7xl font-serif text-white mb-6 leading-tight drop-shadow-sm">
+        Where Ideas Turn <br /> Into Art
+      </h1>
+      <p class="text-lg text-white/90 mb-8 max-w-2xl mx-auto font-light drop-shadow-md">
+        Discover our exclusive collection of handmade ceramic vases, trays, and decor. Each piece is unique, imperfect,
+        and beautiful.
+      </p>
+      <a href="#collection"
+        class="inline-block bg-white text-stone-900 px-10 py-4 rounded-sm font-medium hover:bg-stone-100 transition-colors duration-300 shadow-lg">
+        Shop the Collection
+      </a>
+    </div>
+  </div>
+
+  <!-- Featured Section -->
+  {% for category in categories %}
+
+  <div class="max-w-7xl mx-auto px-4 py-24" id="collection">
+    <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-4">
+      <div>
+        <span class="text-art-terra font-bold text-xs tracking-widest uppercase mb-2 block">
+          {{ category.title }}
+        </span>
+        <h2 class="text-4xl font-serif text-stone-900">
+          {{ category.title }} Collection
+        </h2>
+      </div>
+
+      <a href="{% url 'App_Shop:category' pk=category.pk %}"
+        class="text-stone-900 border-b border-stone-900 pb-1 text-sm font-medium hover:text-art-terra hover:border-art-terra">
+        View All Products
+      </a>
+    </div>
+
+    <!-- Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12">
+
+      <!-- Product Card 1: Marbled Vase -->
+      {% for product in category.category.all %}
+      <!--          {%if product.category.title == category.title %}-->
+      <div class="group relative">
+        <a href="{% url 'App_Shop:product_detail' pk=product.pk %}" class="block">
+          <div class="aspect-[4/5] w-full overflow-hidden rounded-sm bg-stone-200 relative shadow-sm">
+            <img src="/media/{{product.mainimage}}?q=80&w=800&auto=format&fit=crop" alt="White Lidded Jar"
+              class="h-full w-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out" />
+            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors duration-300"></div>
+          </div>
+        </a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'App_Order:add' pk=product.pk %}"
+          class="absolute bottom-4 right-4 bg-white text-stone-900 p-3 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300 hover:bg-art-terra hover:text-white z-10">
+          <i data-lucide="plus" class="w-5 h-5"></i>
+        </a>
+        {% else %}
+        <a href="{% url 'App_Login:signup' %}"
+          class="absolute bottom-4 right-4 bg-white text-stone-900 p-3 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300 hover:bg-art-terra hover:text-white z-10"
+          title="Sign up to add to cart">
+          <i data-lucide="plus" class="w-5 h-5"></i>
+        </a>
+        {% endif %}
+        <div class="mt-5">
+          <a href="{% url 'App_Shop:product_detail' pk=product.pk %}">
+            <h3 class="text-lg font-serif font-medium text-stone-900 group-hover:text-art-terra transition-colors">
+              {{product.name}}</h3>
+          </a>
+          <div class="flex justify-between items-center mt-1">
+            <p class="text-sm text-stone-500">{{product.detail_text}}</p>
+            <p class="text-base font-bold text-stone-900">PKR {{product.price}}</p>
+          </div>
+        </div>
+      </div>
+      <!--          {%endif%}-->
+      {% endfor %}
+
+
+
+    </div>
+  </div>
+  {% endfor %}
+
+  <!-- About / Manifesto -->
+  <div class="bg-stone-100 py-24" id="about">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center gap-16">
+      <div class="md:w-1/2 relative">
+        <div class="absolute -top-4 -left-4 w-24 h-24 bg-art-clay/20 -z-0 rounded-full"></div>
+        <img src="https://images.unsplash.com/photo-1459156212016-c812468e2115?q=80&w=1000&auto=format&fit=crop"
+          alt="Hands crafting pottery" class="w-full rounded-sm shadow-xl relative z-10" />
+        <div class="absolute -bottom-4 -right-4 w-32 h-32 bg-art-gold/10 -z-0 rounded-full"></div>
+      </div>
+      <div class="md:w-1/2 space-y-6">
+        <span class="text-art-terra font-bold text-xs tracking-widest uppercase">Our Story</span>
+        <h2 class="text-4xl font-serif text-stone-900">The Art of Imperfection</h2>
+        <p class="text-stone-600 leading-relaxed text-lg">
+          At Craftify, we believe that the beauty of an object lies in the hands that made it. Every swirl of color,
+          every texture, and every curve tells the story of its creation. Our handmade pieces are designed to bring
+          warmth, soul, and a touch of nature into your modern home.
+        </p>
+        <div class="grid grid-cols-2 gap-8 pt-4">
+          <div class="flex gap-4">
+            <div class="bg-white p-3 h-fit rounded-full shadow-sm">
+              <i data-lucide="hammer" class="w-5 h-5 text-art-terra"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-stone-900 mb-1">Handcrafted</h4>
+              <p class="text-xs text-stone-500 leading-relaxed">Made individually with attention to detail.</p>
+            </div>
+          </div>
+          <div class="flex gap-4">
+            <div class="bg-white p-3 h-fit rounded-full shadow-sm">
+              <i data-lucide="truck" class="w-5 h-5 text-art-terra"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-stone-900 mb-1">Safe Shipping</h4>
+              <p class="text-xs text-stone-500 leading-relaxed">Secure packaging for fragile items.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}
+<!-- Footer -->

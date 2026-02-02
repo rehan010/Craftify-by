@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block body_block %}
+<div class="bg-stone-50 min-h-screen py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="mb-8">
+            <h2 class="text-3xl font-serif text-stone-900 mb-2">Search Results</h2>
+            <p class="text-stone-500">Showing results for "<span class="font-bold text-stone-800">{{ query }}</span>"
+            </p>
+        </div>
+
+        {% if products %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {% for product in products %}
+            <div class="group">
+                <div
+                    class="relative aspect-w-1 aspect-h-1 w-full overflow-hidden bg-stone-200 xl:aspect-w-7 xl:aspect-h-8 rounded-sm">
+                    <img src="/media/{{ product.mainimage }}" alt="{{ product.name }}"
+                        class="h-full w-full object-cover object-center group-hover:opacity-75 transition duration-300">
+                    <!-- Quick Action Overlay -->
+                    <div
+                        class="absolute inset-x-0 bottom-0 p-4 opacity-0 group-hover:opacity-100 transition duration-300 flex justify-center pb-6 bg-gradient-to-t from-black/50 to-transparent">
+                        <a href="{% url 'App_Shop:product_detail' pk=product.pk %}"
+                            class="bg-white text-stone-900 px-6 py-2 text-xs font-bold uppercase tracking-widest hover:bg-art-terra hover:text-white transition shadow-lg">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+                <div class="mt-4 flex justify-between">
+                    <div>
+                        <h3 class="text-sm font-medium text-stone-900">
+                            <a href="{% url 'App_Shop:product_detail' pk=product.pk %}">
+                                <span aria-hidden="true" class="absolute inset-0"></span>
+                                {{ product.name }}
+                            </a>
+                        </h3>
+                        <p class="mt-1 text-sm text-stone-500">{{ product.category }}</p>
+                    </div>
+                    <p class="text-sm font-medium text-stone-900">PKR {{ product.price }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-white p-12 text-center rounded-lg border border-stone-200 shadow-sm">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-stone-100 mb-6">
+                <i data-lucide="search-x" class="w-8 h-8 text-stone-400"></i>
+            </div>
+            <h3 class="text-lg font-serif font-medium text-stone-900 mb-2">No matches found</h3>
+            <p class="text-stone-500 max-w-sm mx-auto mb-8">We couldn't find any products matching your search. Try
+                different keywords or browse our full collection.</p>
+            <a href="{% url 'App_Shop:home' %}"
+                class="inline-flex items-center px-6 py-3 border border-transparent text-xs font-bold uppercase tracking-widest rounded-sm text-white bg-stone-900 hover:bg-art-terra transition">
+                Browse Collection
+            </a>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

@@ -14,6 +14,8 @@ from django.contrib import messages
 @login_required
 def add_to_cart(request, pk):
     item = get_object_or_404(Product, pk=pk)
+    quantity = int(request.POST.get('quantity', 1))
+    
     order_item = Cart.objects.get_or_create(item=item, user=request.user, purchased=False)
     order_qs = Order.objects.filter(user=request.user, ordered=False)
     if order_qs.exists():
@@ -21,20 +23,24 @@ def add_to_cart(request, pk):
         
         # Check if the order item is in the order
         if order.orderitems.filter(item=item).exists():
-            order_item[0].quantity += 1
+            order_item[0].quantity += quantity
             order_item[0].save()
             messages.info(request, "This item quantity was updated.")
-            return redirect("App_Shop:home")
+            return redirect(request.META.get('HTTP_REFERER', 'App_Shop:home'))
         else:
+            order_item[0].quantity = quantity
+            order_item[0].save()
             order.orderitems.add(order_item[0])
             messages.info(request, "This item was added to your cart.")
-            return redirect("App_Shop:home")
+            return redirect(request.META.get('HTTP_REFERER', 'App_Shop:home'))
     else:
         order = Order(user=request.user)
         order.save() 
+        order_item[0].quantity = quantity
+        order_item[0].save()
         order.orderitems.add(order_item[0])
         messages.info(request, "This item was added to your cart.")
-        return redirect("App_Shop:home")
+        return redirect(request.META.get('HTTP_REFERER', 'App_Shop:home'))
 
 @login_required
 def cart_view(request):

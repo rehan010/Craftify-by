@@ -1,35 +1,134 @@
 {% extends 'base.html'%}
 {% block body_block %}
-<div class="container my-5">
-    <div class="card">
-        <div class="row">
-            <aside class="col-sm-5 border-right">
-                <article class="gallery-wrap">
-                    <div class="img-big-wrap">
-                        <div>
-                            <a href="#"><img src="/media/{{object.mainimage}}" style="width:450px"></a>
-                        </div>        
-                    </div>
-                </article>
-            </aside>
-            <aside class="col-sm-7">
-                <article class="card-body p-5">
-                    <h3 class="title mp-3">{{object.name}}</h3>
-                    <p class="price-detail-wrap">
-                        <span class="price h3 text-warning">
-                            <span class="currency">BDT &#2547;</span><span class:"num">{{object.price}}</span>
+<div class="bg-stone-50 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-lg shadow-sm border border-stone-100 overflow-hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-0 md:gap-8">
+                <!-- Image Section -->
+                <div
+                    class="relative bg-stone-100 aspect-square md:aspect-auto h-full md:min-h-[600px] flex items-center justify-center overflow-hidden group">
+                    <img src="/media/{{object.mainimage}}" alt="{{object.name}}"
+                        class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105">
+                </div>
+
+                <!-- Product Details -->
+                <div class="p-8 md:p-12 flex flex-col justify-center">
+                    <nav class="flex mb-4 text-xs font-medium text-stone-500 uppercase tracking-widest">
+                        <a href="{% url 'App_Shop:home' %}" class="hover:text-art-terra transition">Home</a>
+                        <span class="mx-2">/</span>
+                        <span class="text-stone-800">{{object.name}}</span>
+                    </nav>
+
+                    <h1 class="font-serif text-4xl md:text-5xl text-stone-900 mb-4 leading-tight">{{object.name}}</h1>
+
+                    <div class="flex items-center gap-4 mb-8">
+                        <span class="text-2xl font-light text-stone-900">
+                            PKR {{object.price}}
                         </span>
-                    </p>
-                    <dl class="item-property">
-                        <dt>Description</dt>
-                        <dd>
-                            <p>{{object.detail_text|linebreaks}}</p>
-                        </dd>
-                    </dl>
-                    <a href="{% url 'App_Order:add' pk=object.pk %}" class="btn btn-lg btn-outline-primary text-uppercase"><i class="fas fa-shopping-cart"></i>Add to Cart</a>
-                </article>
-            </aside>
+                        {% if object.old_price > 0 %}
+                        <span class="text-lg text-stone-400 line-through decoration-stone-400">
+                            PKR {{object.old_price}}
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="prose prose-stone text-stone-600 mb-10 leading-relaxed font-light">
+                        {{object.detail_text|linebreaks}}
+                    </div>
+
+
+                    <form action="{% url 'App_Order:add' pk=object.pk %}" method="POST" class="space-y-6">
+                        {% csrf_token %}
+                        <!-- Quantity -->
+                        <div>
+                            <label for="quantity"
+                                class="block text-xs font-bold uppercase tracking-widest text-stone-900 mb-2">Quantity</label>
+                            <div class="flex items-center w-32 border border-stone-300 rounded-sm">
+                                <button type="button" onclick="decrementValue()"
+                                    class="w-10 h-10 flex items-center justify-center text-stone-600 hover:bg-stone-50 transition">
+                                    <i data-lucide="minus" class="w-4 h-4"></i>
+                                </button>
+                                <input type="number" id="quantity" name="quantity" value="1" min="1"
+                                    class="w-12 h-10 text-center border-none focus:ring-0 text-stone-900" readonly>
+                                <button type="button" onclick="incrementValue()"
+                                    class="w-10 h-10 flex items-center justify-center text-stone-600 hover:bg-stone-50 transition">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="flex flex-col sm:flex-row gap-4 pt-4">
+                            {% if user.is_authenticated %}
+                            <button type="submit"
+                                class="flex-1 bg-stone-900 text-white px-8 py-4 uppercase tracking-widest text-sm font-medium hover:bg-art-terra transition-colors shadow-lg shadow-stone-900/10 flex justify-center items-center gap-2">
+                                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                                Add to Cart
+                            </button>
+                            <a href="{% url 'App_Payment:checkout' %}"
+                                class="flex-1 border border-stone-900 text-stone-900 px-8 py-4 uppercase tracking-widest text-sm font-medium hover:bg-stone-50 transition-colors flex justify-center items-center gap-2 text-center">
+                                Checkout
+                            </a>
+                            {% else %}
+                            <a href="{% url 'App_Login:login' %}"
+                                class="flex-1 bg-stone-900 text-white px-8 py-4 uppercase tracking-widest text-sm font-medium hover:bg-art-terra transition-colors shadow-lg shadow-stone-900/10 text-center">
+                                Login to Add to Cart
+                            </a>
+                            {% endif %}
+                        </div>
+                    </form>
+
+                    <div class="mt-12 pt-8 border-t border-stone-100 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+                        <div>
+                            <i data-lucide="truck" class="w-6 h-6 mx-auto text-stone-400 mb-3"></i>
+                            <h4 class="text-xs font-bold uppercase tracking-widest mb-1">Fast Shipping</h4>
+                            <p class="text-[10px] text-stone-500">Safe packaging</p>
+                        </div>
+                        <div>
+                            <i data-lucide="shield-check" class="w-6 h-6 mx-auto text-stone-400 mb-3"></i>
+                            <h4 class="text-xs font-bold uppercase tracking-widest mb-1">Authentic</h4>
+                            <p class="text-[10px] text-stone-500">100% Original</p>
+                        </div>
+                        <div>
+                            <i data-lucide="undo-2" class="w-6 h-6 mx-auto text-stone-400 mb-3"></i>
+                            <h4 class="text-xs font-bold uppercase tracking-widest mb-1">Easy Returns</h4>
+                            <p class="text-[10px] text-stone-500">Hassle-free</p>
+                        </div>
+                        <div>
+                            <i data-lucide="headset" class="w-6 h-6 mx-auto text-stone-400 mb-3"></i>
+                            <h4 class="text-xs font-bold uppercase tracking-widest mb-1">Support</h4>
+                            <p class="text-[10px] text-stone-500">24/7 Assistance</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Products Area (Placeholder) -->
+        <div class="mt-16 text-center">
+            <span class="text-art-terra font-bold text-xs tracking-widest uppercase mb-2 block">You May Also Like</span>
+            <h3 class="text-3xl font-serif text-stone-900 mb-8">Curated for You</h3>
+            <!-- Add related loop here if needed -->
         </div>
     </div>
 </div>
+
+<script>
+    function incrementValue() {
+        var value = parseInt(document.getElementById('quantity').value, 10);
+        value = isNaN(value) ? 0 : value;
+        value++;
+        document.getElementById('quantity').value = value;
+    }
+
+    function decrementValue() {
+        var value = parseInt(document.getElementById('quantity').value, 10);
+        value = isNaN(value) ? 0 : value;
+        if (value > 1) {
+            value--;
+            document.getElementById('quantity').value = value;
+        }
+    }
+</script>
 {% endblock %}

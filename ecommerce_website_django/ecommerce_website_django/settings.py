@@ -17,7 +17,7 @@ SECRET_KEY = 'django-insecure-wdcjzxk_h7*5mv9qle42cjftiiry#u(&obiu117envoszm%pi8
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ['.vercel.app', '127.0.0.1', 'localhost']
 
 
 # Application definition
@@ -32,19 +32,20 @@ INSTALLED_APPS = [
     'App_Login',
     'App_Shop',
     'App_Order',
-    'App_Payment',	
+    'App_Payment',
     'crispy_forms',
-    'crispy_bootstrap4',
+    # 'crispy_bootstrap4',
     'django_cleanup.apps.CleanupConfig',
 ]
 
-CRISPY_TEMPLATE_PACK = 'bootstrap4'
+CRISPY_TEMPLATE_PACK = 'uni_form'
 
 #Custom user model
 AUTH_USER_MODEL = 'App_Login.User'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -121,6 +122,7 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [STATIC_DIR,]
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles_build', 'static')
 
 # Media files
 MEDIA_ROOT = MEDIA_DIR

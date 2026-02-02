@@ -12,7 +12,10 @@ class BillingAddress(models.Model):
     country = models.CharField(max_length=264, blank=True)
 
     def __str__(self):
-        return f'{self.user.profile.username} Billing Address'
+        try:
+            return f'{self.user.profile.username} Billing Address'
+        except:
+            return f'{self.user.email} Billing Address'
 
     def is_fully_filled(self):
         field_names = [f.name for f in self._meta.get_fields()]

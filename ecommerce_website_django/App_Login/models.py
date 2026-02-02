@@ -101,4 +101,7 @@ def create_profile(sender,instance,created,**kwargs):
 @receiver(post_save,sender=User)
 def save_profile(sender,instance,**kwargs):
     """A signal to save a profile when a user is saved"""
-    instance.profile.save()
+    try:
+        instance.profile.save()
+    except:
+        Profile.objects.create(user=instance)

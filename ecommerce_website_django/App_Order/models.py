@@ -29,6 +29,14 @@ class Order(models.Model):
     created = models.DateTimeField(auto_now_add=True)
     paymentId = models.CharField(max_length=100, blank=True, null=True)
     orderId = models.CharField(max_length=100, blank=True, null=True)
+    STATUS_CHOICES = (
+        ('Processing', 'Processing'),
+        ('Delivered', 'Delivered'),
+    )
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Processing')
+
+    def __str__(self):
+        return f"Order {self.id} - {self.user.email}"
     
     def get_totals(self):
         total = 0
